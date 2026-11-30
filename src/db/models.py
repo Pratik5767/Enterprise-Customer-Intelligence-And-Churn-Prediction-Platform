@@ -171,3 +171,56 @@ class CampaignActivity(Base):
                                         onupdate=lambda: datetime.now(timezone.utc)
                                     )
 
+
+class CustomerUsage(Base):
+    __tablename__ = "customer_usage"
+    __table_args__ = (UniqueConstraint("customer_id", "usage_period", name="uq_usage_customer_period"),)
+
+    usage_id:       Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    customer_id:    Mapped[str] = mapped_column(String(20), ForeignKey("customers.customer_id"), index=True)
+    usage_period:   Mapped[date] = mapped_column(Date)                  # first day of the month
+    usage_metrics:  Mapped[dict] = mapped_column(JSON)                  # {"data_gb": .., "call_minutes": .., ...}
+    is_synthetic:   Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at:     Mapped[datetime] = mapped_column(
+                                        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+                                    )
+
+
+class BillingRecord(Base):
+    __tablename__ = "billing_records"
+    __table_args__ = (
+        UniqueConstraint("customer_id", "billing_period", name="uq_billing_customer_period"),
+        CheckConstraint("amount >= 0", name="ck_billing_amount_nonneg"),
+        CheckConstraint("payment_status IN ('paid', 'late', 'failed')", name="ck_billing_status"),
+    )
+
+    billing_id:     Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    customer_id:    Mapped[str] = mapped_column(String(20), ForeignKey("customers.customer_id"), index=True)
+    billing_period: Mapped[date] = mapped_column(Date)
+    amount:         Mapped[float] = mapped_column(Float)
+    payment_status: Mapped[str] = mapped_column(String(10))
+    is_synthetic:   Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at:     Mapped[datetime] = mapped_column(
+                                        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+                                    )
+
+
+class SupportInteraction(Base):
+    __tablename__ = "support_interactions"
+    __table_args__ = (
+        CheckConstraint(
+            "interaction_type IN ('billing_query', 'technical_issue', 'plan_change', 'complaint', 'general_enquiry')", 
+            name="ck_support_type"
+        ),
+        Index("ix_support_customer_date", "customer_id", "interaction_date"),
+    )
+
+    interaction_id:     Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    customer_id:        Mapped[str] = mapped_column(String(20), ForeignKey("customers.customer_id"), index=True)
+    interaction_type:   Mapped[str] = mapped_column(String(30))
+    interaction_date:   Mapped[date] = mapped_column(Date)
+    is_synthetic:       Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at:         Mapped[datetime] = mapped_column(
+                                            DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+                                        )
+
