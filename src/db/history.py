@@ -41,7 +41,7 @@ def latest_scores() -> pd.DataFrame:
                 customer_id, 
                 MAX(prediction_id) AS last_id
             FROM churn_predictions 
-            WHERE customer_id IS NOT NULL 
+            WHERE customer_id IS NOT NULL AND source = 'batch' 
             GROUP BY customer_id
         ) m
         ON p.prediction_id = m.last_id
