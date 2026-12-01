@@ -8,9 +8,9 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from src.campaigns import analysis as an
-from src.campaigns.selection import apply_rule, assign_groups, assign_reps
+from src.campaigns.selection import apply_rule, assign_groups, assign_reps, assign_groups_individually
 from src.campaigns.service import (CampaignError, CampaignSpec, create_campaign, follow_up_queue,
-                                   launch_campaign, log_outreach, record_retention_outcome)
+                                   launch_campaign, log_outreach, record_retention_outcome, add_customers)
 from src.db.models import CampaignActivity, RetentionCampaign
 from src.db.session import Base
 
@@ -210,3 +210,17 @@ def test_economics_arithmetic():
     assert e["cost_per_additional_retained"] == pytest.approx(375)
     assert an.economics({"computable": False}, 1000, 600.0, 30000.0) is None
 
+
+def test_late_batch_assignment_keeps_the_holdout_share_for_any_batch_size():
+    sel = make_selected(2000)
+    big = assign_groups_individually(sel, 0.2, seed=3)
+    assert 0.17 < (big == "control").mean() < 0.23
+    singles = [assign_groups_individually(sel.iloc[[0]], 0.2, seed=s).iloc[0] for s in range(200)]
+    assert 10 < singles.count("control") < 80                      # about 40 of 200, not always zero
+
+
+def test_adding_a_single_customer_to_a_campaign_works(db):
+    cid = create_campaign(db, spec(), make_selected(100))["campaign_id"]
+    extra = make_selected(101).iloc[[100]]                         # a customer not yet enrolled
+    out = add_customers(db, cid, extra, ["rep1"])
+    assert out["added"] == 1 and out["treatment"] + out["control"] == 1
