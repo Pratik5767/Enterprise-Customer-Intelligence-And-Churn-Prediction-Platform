@@ -1,5 +1,5 @@
 payment_method,customers,avg_probability,pct_high_risk,pct_flagged,monthly_billing,expected_revenue_at_risk,pct_Low,pct_Medium,pct_High,share_of_expected_loss_pct
-Bank transfer (automatic),1285,0.125,0.5,4.7,83611.0,146171.0,86.3,13.2,0.5,17.8
-Credit card (automatic),1290,0.121,1.1,4.3,83285.0,137677.0,86.5,12.4,1.1,16.8
-Electronic check,1293,0.358,17.9,35.4,96026.0,429887.0,44.7,37.4,17.9,52.3
-Mailed check,1303,0.137,0.7,4.5,53934.0,107475.0,86.6,12.7,0.7,13.1
+Bank transfer (automatic),1286,0.122,0.6,4.4,83654.0,143770.0,87.1,12.3,0.6,17.4
+Credit card (automatic),1290,0.121,1.1,5.0,83285.0,139533.0,86.4,12.5,1.1,16.9
+Electronic check,1294,0.354,18.2,36.1,96056.0,428209.0,45.9,35.9,18.2,51.8
+Mailed check,1304,0.146,1.4,5.5,53991.0,115666.0,84.7,13.9,1.4,14.0

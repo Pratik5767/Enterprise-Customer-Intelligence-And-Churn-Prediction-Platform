@@ -1,0 +1,3 @@
+campaign_id,campaign_name,campaign_type,target_segment,selection_rule,owner,status,start_date,end_date,outcome_window_days,holdout_share,randomization_seed,cost_per_contact,incentive_cost,fixed_cost,value_horizon_months,is_synthetic,created_at
+1,[SYNTHETIC DEMO] Retention calls 20261120-163429,phone_call,Critical and Priority customers (Module 4 ranks 1-2),"{""priority_ranks"": [1, 2]}",demo.manager@example.com,completed,2026-11-20,2026-11-20,90,0.25,11,30.0,25.0,0.0,12,True,2026-11-20 11:04:29.397670
+2,[SYNTHETIC DEMO] Retention calls 20261201-130426,phone_call,Critical and Priority customers (Module 4 ranks 1-2),"{""priority_ranks"": [1, 2]}",demo.manager@example.com,completed,2026-12-01,2026-12-01,90,0.25,7,30.0,25.0,0.0,12,True,2026-12-01 07:34:26.503502
