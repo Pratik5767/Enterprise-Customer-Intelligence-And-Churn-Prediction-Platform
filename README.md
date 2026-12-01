@@ -60,7 +60,8 @@ tables are **synthetic**, generated independently of churn, and flagged `is_synt
 
 ## Installation
 ```bash
-git clone <your-repo-url> && cd churn-platform
+git clone https://github.com/Pratik5767/Enterprise-Customer-Intelligence-And-Churn-Prediction-Platform.git 
+cd Enterprise-Customer-Intelligence-And-Churn-Prediction-Platform
 python -m venv venv && source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements-dev.txt
 # put the dataset at data/raw/telco_churn.csv (see the data dictionary for the source)
