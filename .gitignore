@@ -1,10 +1,13 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
+*.pyc
 *$py.class
 models/*.joblib
 reports/customers/
 reports/exports/
+reports/campaigns/*_activities.csv
+data/raw/
 
 # C extensions
 *.so
@@ -28,6 +31,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+.ipynb_checkpoints/
 
 # PyInstaller
 #   Usually these files are written by a python script from a template
@@ -224,4 +228,4 @@ __marimo__/
 
 
 # database
-churn.db
+*.db
