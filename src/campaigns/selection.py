@@ -171,6 +171,18 @@ def assign_groups(selected: pd.DataFrame, holdout_share: float, seed: int, strat
     return groups
 
 
+def assign_groups_individually(selected: pd.DataFrame, holdout_share: float, seed: int) -> pd.Series:
+    """Hold out each customer independently with probability `holdout_share`.
+
+    Used for customers added after a campaign was created: small batches would round to zero
+    controls under the stratified method, so each customer is randomised on their own instead."""
+    if not 0 <= holdout_share < 1:
+        raise ValueError("holdout_share must be at least 0 and below 1")
+    rng = np.random.default_rng(seed)
+    is_control = rng.random(len(selected)) < holdout_share
+    return pd.Series(np.where(is_control, "control", "treatment"), index=selected.index, dtype=object)
+
+
 def assign_reps(treatment: pd.DataFrame, reps: list, max_per_rep: int | None = None) -> pd.Series:
     """
     Round-robin over customers sorted by priority, so every rep gets a similar mix of urgent and routine work.

@@ -14,7 +14,7 @@ from src.campaigns.constants import (CAMPAIGN_TRANSITIONS, CAMPAIGN_TYPES, DEFAU
                                      DEFAULT_OUTCOME_WINDOW_DAYS, FOLLOW_UP_AFTER_CONTACT_DAYS,
                                      FOLLOW_UP_DAYS_BY_RANK, FOLLOW_UP_OUTCOMES, MAX_ATTEMPTS,
                                      MIN_CONTROL_SIZE, OUTCOMES, OUTREACH_STATUSES, RETRY_DAYS)
-from src.campaigns.selection import assign_groups, assign_reps, customers_in_open_campaigns
+from src.campaigns.selection import assign_groups, assign_groups_individually,assign_reps, customers_in_open_campaigns
 from src.db.models import CampaignActivity, RetentionCampaign
 from src.ml.settings import CONTACT_COST, HORIZON_MONTHS
 
@@ -115,11 +115,14 @@ def _activity_row(campaign_id: int, r, rep_of: pd.Series, base_date: date) -> Ca
         tenure_at_enrollment=int(r.tenure), contract_type_at_enrollment=str(r.contract_type))
 
 
-def _enroll(db, camp, selected, reps, base_date, max_per_rep, seed):
+def _enroll(db, camp, selected, reps, base_date, max_per_rep, seed, late_batch=False):
     sel = selected.reset_index(drop=True)
-    sel["assignment"] = assign_groups(sel, camp.holdout_share, seed)
-    if camp.holdout_share > 0 and not (sel["assignment"] == "control").any():
-        raise CampaignError("The holdout share is too small to create a control group from this many customers.")
+    if late_batch:                       # customers added after creation: randomise each one individually
+        sel["assignment"] = assign_groups_individually(sel, camp.holdout_share, seed)
+    else:                                # creation: stratified holdout, and a control group is required
+        sel["assignment"] = assign_groups(sel, camp.holdout_share, seed)
+        if camp.holdout_share > 0 and not (sel["assignment"] == "control").any():
+            raise CampaignError("The holdout share is too small to create a control group from this many customers.")
     treat = sel[sel["assignment"] == "treatment"]
     try:
         rep_of = assign_reps(treat, reps, max_per_rep)
@@ -168,18 +171,20 @@ def create_campaign(db: Session, spec: CampaignSpec, selected: pd.DataFrame) -> 
 
 def add_customers(db: Session, campaign_id: int, selected: pd.DataFrame, reps: list,
                   max_per_rep: Optional[int] = None, seed: Optional[int] = None) -> dict:
-    """
-    Enrol more customers into a draft/active campaign (this batch is randomised on its own).
-    """
+    """Enrol more customers into a draft/active campaign. Each is randomised individually."""
     
     camp = _get_campaign(db, campaign_id)
     if camp.status not in ("draft", "active"):
         raise CampaignError(f"Customers cannot be added to a {camp.status} campaign.")
     _check_selected(db, selected)
     if seed is None:
-        seed = (camp.randomization_seed or 0) + 1
+        # Different for every call (it depends on how many activities already exist), but reproducible
+        n_existing = db.scalar(select(func.count()).select_from(CampaignActivity)
+                               .where(CampaignActivity.campaign_id == campaign_id)) or 0
+        seed = (camp.randomization_seed or 0) * 1_000_003 + int(n_existing)
     try:
-        sel, _ = _enroll(db, camp, selected, reps, max(camp.start_date, date.today()), max_per_rep, seed)
+        sel, _ = _enroll(db, camp, selected, reps, max(camp.start_date, date.today()),
+                         max_per_rep, seed, late_batch=True)
         db.commit()
     except Exception:
         db.rollback()
